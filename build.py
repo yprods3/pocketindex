@@ -1,5 +1,6 @@
 """Writes index.html (English) and he/index.html (Hebrew). Run: python build.py"""
 import pathlib
+from privacy_text import P, MAIL
 T = {
  'en': dict(dir='ltr', up='', other='he/', otherl='עברית', shot='spend-en', shot2='settings-en',
   title='Pocket Index', desc='A private search app for Android. Ask questions about your chats, documents and photos, without the internet.',
@@ -63,6 +64,7 @@ small{display:block;font-size:15px;color:var(--soft);margin-top:14px}
 .crop{max-height:478px;overflow:hidden}.grey{background:var(--pale)}
 dl{margin-top:34px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px}dt{font-weight:600;font-size:20px}dd{color:var(--soft);margin-top:6px}
 footer{padding:34px max(5vw,20px) 48px;color:var(--soft);font-size:15px}footer p{max-width:1120px;margin:0 auto 6px}
+.text{max-width:720px;margin:auto;padding:28px 0 60px}.text h1{font-size:clamp(38px,6vw,60px);margin-bottom:18px}.text h2{font-size:24px;letter-spacing:0;margin:40px 0 10px;max-width:none}.text p,.text ul{margin-bottom:12px}.text ul{padding-inline-start:22px}.text li{margin-bottom:5px}.text .date{color:var(--soft)}header a b{padding:0}header a{text-underline-offset:4px}.home{text-decoration:none}
 @media(max-width:760px){.hero,.two,.qs,.three,dl{grid-template-columns:minmax(0,1fr)}.two .pic{order:2}.pic{padding:30px 22px 0}}'''
 for k, t in T.items():
     u = t['up']
@@ -92,10 +94,33 @@ for k, t in T.items():
 <section class="band grey" style="padding-bottom:0"><div class="in two"><div class="crop"><div class="phone"><img src="{u}{t['shot2']}.webp" width="720" height="1486" loading="lazy" alt="{t['alt2']}"></div></div><div style="padding-bottom:48px"><h2>{t['calm']}</h2><p class="lead">{t['calmp']}</p></div></div></section>
 <section class="band"><div class="in"><h2>{t['faq']}</h2><dl>{li(t['qa'], lambda x: f'<div><dt>{x[0]}</dt><dd>{x[1]}</dd></div>')}</dl></div></section>
 </main>
-<footer><p>{t['cap']} {t['site']}</p><p>{t['foot']}</p></footer>
+<footer><p><a href="privacy/">{P[k]['title']}</a> · <a href="mailto:{MAIL}">{MAIL}</a></p><p>{t['cap']} {t['site']}</p><p>{t['foot']}</p></footer>
 </body>
 </html>
 '''
     p = pathlib.Path(__file__).parent / ('index.html' if k == 'en' else 'he/index.html')
     p.parent.mkdir(exist_ok=True)
     p.write_text(html, 'utf8', newline='\n')
+
+    d, u2 = P[k], '../' + u
+    block = lambda x: '<ul>' + li(x, lambda i: f'<li>{i}</li>') + '</ul>' if isinstance(x, tuple) else f'<p>{x}</p>'
+    other = '../he/privacy/' if k == 'en' else '../../privacy/'
+    page = f'''<!DOCTYPE html>
+<html lang="{k}" dir="{t['dir']}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{d['title']} · Pocket Index</title>
+<link rel="icon" href="{u2}icon.png"><link rel="alternate" hreflang="{'he' if k == 'en' else 'en'}" href="{other}">
+<style>{CSS.replace('%S', u2)}</style>
+</head>
+<body>
+<header><a class="home" href="../" aria-label="Pocket Index, {d['back']}"><b>{MARK}Pocket Index</b></a><a href="{other}" lang="{'he' if k == 'en' else 'en'}">{t['otherl']}</a></header>
+<main style="padding:0 max(5vw,20px)"><article class="text"><h1>{d['title']}</h1>
+<p class="date">{d['date']}</p><p>{d['ask']} <a href="mailto:{MAIL}">{MAIL}</a></p>
+{li(d['parts'], lambda x: f'<h2>{x[0]}</h2>' + li(x[1], block))}</article></main>
+</body>
+</html>
+'''
+    p = p.parent / 'privacy/index.html'
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(page, 'utf8', newline='\n')
